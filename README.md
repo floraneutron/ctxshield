@@ -29,16 +29,20 @@ Teams using **Codex CLI**, **Claude Code**, **Cursor**, **Antigravity**, or **Gi
 
 ## Quick Start
 
+Try `ctxshield` immediately from GitHub with zero installation (no npm registry required):
+
 ```bash
-# Audit the current repository (no installation required once published)
-npx ctxshield scan .
+# Audit the current repository directly from GitHub
+npx github:floraneutron/ctxshield scan .
 
 # Preview safe AI ignore updates (dry-run by default)
-npx ctxshield fix .
+npx github:floraneutron/ctxshield fix .
 
 # Apply idempotent managed ignore blocks to disk
-npx ctxshield fix . --write
+npx github:floraneutron/ctxshield fix . --write
 ```
+
+Once published to npm, you can also run `npx ctxshield scan .` / `npx ctxshield fix .`.
 
 Or run from a local clone:
 
@@ -101,6 +105,93 @@ Detect your repository's tech stack (Node/TS, Python, Rust, Go, Java, .NET), sen
 | `--targets <files>` | `.claudeignore,.cursorignore,.antigravityignore` | Comma-separated ignore files to create/update |
 | `--json` | `false` | Print the fix plan as JSON |
 | `--no-color` | `false` | Disable ANSI colors |
+
+### `ctxshield mcp`
+
+Start the built-in, strictly read-only **MCP (Model Context Protocol)** JSON-RPC 2.0 server over `stdio` — zero additional runtime dependencies, compatible with both NDJSON and `Content-Length` framing (`2025-03-26` / `2024-11-05`).
+
+---
+
+## MCP Server (`ctxshield mcp`)
+
+Connect `ctxshield` directly to **Codex CLI**, **Claude Code**, **Cursor**, or **Antigravity** so your coding agent can audit context health, secret exposure, and instruction rot on demand — **without ever writing to disk or leaking plaintext credentials**.
+
+### Available Read-Only Tools
+
+All tools are annotated with `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: false`:
+
+| Tool | Parameters | Description |
+| :--- | :--- | :--- |
+| `scan_context` | `directory?`, `target?`, `maxTokens?`, `format?` (`json` \| `markdown`) | Runs a full repository audit returning health score, top token consumers, and redacted findings |
+| `check_context_rot` | `directory?` | Inspects `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.cursorrules`, and `.github/copilot-instructions.md` for `CS201`–`CS203` issues |
+| `plan_ignore_fix` | `directory?`, `targets?` | Computes a strictly dry-run (`write: false`) AI ignore fix plan with detected stacks, sensitive files, noise paths, and proposed rules |
+
+### Client Setup Examples
+
+#### Codex CLI
+
+```bash
+codex mcp add ctxshield -- npx -y github:floraneutron/ctxshield mcp
+```
+
+Or add to `~/.codex/config.toml`:
+
+```toml
+[mcp_servers.ctxshield]
+command = "npx"
+args = ["-y", "github:floraneutron/ctxshield", "mcp"]
+```
+
+#### Claude Code
+
+```bash
+claude mcp add ctxshield -- npx -y github:floraneutron/ctxshield mcp
+```
+
+Or add to `.mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "ctxshield": {
+      "command": "npx",
+      "args": ["-y", "github:floraneutron/ctxshield", "mcp"]
+    }
+  }
+}
+```
+
+#### Cursor
+
+Add to `.cursor/mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "ctxshield": {
+      "command": "npx",
+      "args": ["-y", "github:floraneutron/ctxshield", "mcp"]
+    }
+  }
+}
+```
+
+#### Antigravity
+
+Add to your Antigravity `mcp_config.json`:
+
+```json
+{
+  "mcpServers": {
+    "ctxshield": {
+      "command": "npx",
+      "args": ["-y", "github:floraneutron/ctxshield", "mcp"]
+    }
+  }
+}
+```
+
+> Tip: If you have a local clone built with `npm run build`, replace `"command": "npx"` and `"args"` with `"command": "node"` and `"args": ["/path/to/ctxshield/dist/cli.js", "mcp"]` for instant startup.
 
 ---
 
@@ -183,7 +274,7 @@ const plan = runFix({ rootDir: process.cwd(), write: false });
 
 ## Roadmap
 
-See [ROADMAP.md](ROADMAP.md) for upcoming releases, including `v0.1.1` (Node 24 / Actions v7 polish and npm release) and `v0.2.0` (`.ctxshieldrc.json`, cross-language `Makefile`/`pyproject.toml`/`Cargo.toml` command checks, `ctxshield init`, and built-in read-only MCP server mode `ctxshield mcp`).
+See [ROADMAP.md](ROADMAP.md) for upcoming releases, including `v0.1.1` (Node 24 / Actions v7 polish and npm release) and `v0.2.0` (`.ctxshieldrc.json`, cross-language `Makefile`/`pyproject.toml`/`Cargo.toml` command checks, and `ctxshield init`). Built-in read-only MCP server mode (`ctxshield mcp`) is already available on `main`.
 
 ---
 

@@ -41,6 +41,15 @@ describe('CLI end-to-end behavior', () => {
     const help = invokeCli(['--help']);
     expect(help.code).toBe(0);
     expect(help.stdout).toContain('ctxshield scan [dir]');
+    expect(help.stdout).toContain('ctxshield mcp');
+
+    const mcpHelp = invokeCli(['mcp', '--help']);
+    expect(mcpHelp.code).toBe(0);
+    expect(mcpHelp.stdout).toContain('ctxshield mcp');
+
+    const mcpBadArg = invokeCli(['mcp', '--write']);
+    expect(mcpBadArg.code).toBe(2);
+    expect(mcpBadArg.stderr).toContain('Error:');
 
     const ver = invokeCli(['--version']);
     expect(ver.code).toBe(0);

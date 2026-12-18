@@ -24,6 +24,7 @@
   },
   "scripts": {
     "build": "tsup && tsc -p tsconfig.build.json",
+    "prepare": "npm run build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -46,7 +47,8 @@
     "agents",
     "cli",
     "linter",
-    "sarif"
+    "sarif",
+    "mcp"
   ],
   "author": "floraneutron",
   "license": "MIT",

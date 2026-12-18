@@ -29,16 +29,20 @@
 
 ## 快速上手
 
+无需等待 npm 发版、无需手动克隆，直接通过 GitHub 即可体验：
+
 ```bash
-# 扫描当前仓库（发布到 npm 后可免安装直接运行）
-npx ctxshield scan .
+# 免安装直接扫描当前仓库
+npx github:floraneutron/ctxshield scan .
 
 # 预览将生成的 AI ignore 规则（默认 dry-run，不修改任何文件）
-npx ctxshield fix .
+npx github:floraneutron/ctxshield fix .
 
 # 将托管区块幂等写入磁盘（完整保留用户手写规则）
-npx ctxshield fix . --write
+npx github:floraneutron/ctxshield fix . --write
 ```
+
+发布到 npm 后，也可直接使用 `npx ctxshield scan .` / `npx ctxshield fix .`。
 
 从本地源码运行：
 
@@ -84,6 +88,93 @@ node dist/cli.js scan .
 | `--targets <files>` | `.claudeignore,.cursorignore,.antigravityignore` | 逗号分隔的目标 ignore 文件列表 |
 | `--json` | `false` | 以 JSON 格式输出修复计划 |
 | `--no-color` | `false` | 关闭终端 ANSI 着色 |
+
+### `ctxshield mcp`
+
+启动内建的严格只读 **MCP（Model Context Protocol）** JSON-RPC 2.0 stdio 服务器：零新增运行时依赖，同时兼容 NDJSON 与 `Content-Length` 帧格式（支持协议版本 `2025-03-26` / `2024-11-05`）。
+
+---
+
+## MCP Server 接入（`ctxshield mcp`）
+
+将 `ctxshield` 直接接入 **Codex CLI**、**Claude Code**、**Cursor** 或 **Antigravity**，让 AI Agent 在对话中按需体检上下文健康度、敏感文件风险与指令腐烂问题——**严格只读不写盘，密钥强制脱敏，stdout 零杂讯**。
+
+### 暴露的 3 个只读工具
+
+所有工具均声明 `readOnlyHint: true`、`destructiveHint: false`、`idempotentHint: true`、`openWorldHint: false`：
+
+| 工具名 | 参数 | 说明 |
+| :--- | :--- | :--- |
+| `scan_context` | `directory?`、`target?`、`maxTokens?`、`format?`（`json` \| `markdown`） | 执行全量仓库体检，返回健康评分、Top Token 消耗文件与强制脱敏后的告警 |
+| `check_context_rot` | `directory?` | 聚焦体检 `AGENTS.md`、`CLAUDE.md`、`GEMINI.md`、`.cursorrules`、`.github/copilot-instructions.md` 的 `CS201`–`CS203` 告警 |
+| `plan_ignore_fix` | `directory?`、`targets?` | 生成严格只读的 Dry-Run（`write: false`）修复计划，返回探测到的技术栈、敏感文件、噪音路径与建议新增规则 |
+
+### 客户端配置示例
+
+#### Codex CLI
+
+```bash
+codex mcp add ctxshield -- npx -y github:floraneutron/ctxshield mcp
+```
+
+或手动写入 `~/.codex/config.toml`：
+
+```toml
+[mcp_servers.ctxshield]
+command = "npx"
+args = ["-y", "github:floraneutron/ctxshield", "mcp"]
+```
+
+#### Claude Code
+
+```bash
+claude mcp add ctxshield -- npx -y github:floraneutron/ctxshield mcp
+```
+
+或在项目根目录配置 `.mcp.json`：
+
+```json
+{
+  "mcpServers": {
+    "ctxshield": {
+      "command": "npx",
+      "args": ["-y", "github:floraneutron/ctxshield", "mcp"]
+    }
+  }
+}
+```
+
+#### Cursor
+
+在 `.cursor/mcp.json` 中添加：
+
+```json
+{
+  "mcpServers": {
+    "ctxshield": {
+      "command": "npx",
+      "args": ["-y", "github:floraneutron/ctxshield", "mcp"]
+    }
+  }
+}
+```
+
+#### Antigravity
+
+在 Antigravity 的 `mcp_config.json` 中添加：
+
+```json
+{
+  "mcpServers": {
+    "ctxshield": {
+      "command": "npx",
+      "args": ["-y", "github:floraneutron/ctxshield", "mcp"]
+    }
+  }
+}
+```
+
+> 提示：若已本地克隆并执行过 `npm run build`，也可将上述配置改为 `"command": "node"` 与 `"args": ["/你的路径/ctxshield/dist/cli.js", "mcp"]`，实现毫秒级冷启动。
 
 ---
 
@@ -144,7 +235,7 @@ jobs:
 
 ## 演进路线（Roadmap）
 
-详见 [ROADMAP.md](ROADMAP.md)，涵盖 `v0.1.1`（Actions v7 / Node 24 原生 runner 支持、npm 首发与边界体验打磨）与 `v0.2.0`（`.ctxshieldrc.json` 配置、`Makefile`/`pyproject.toml`/`Cargo.toml` 跨语言命令防腐、`ctxshield init`、内建只读 MCP Server `ctxshield mcp`）。
+详见 [ROADMAP.md](ROADMAP.md)，涵盖 `v0.1.1`（Actions v7 / Node 24 原生 runner 支持、npm 首发与边界体验打磨）与 `v0.2.0`（`.ctxshieldrc.json` 配置、`Makefile`/`pyproject.toml`/`Cargo.toml` 跨语言命令防腐、`ctxshield init`）。内建只读 MCP Server 模式（`ctxshield mcp`）现已在 `main` 提供。
 
 ---
 

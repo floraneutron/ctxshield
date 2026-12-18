@@ -13,6 +13,7 @@ import {
   runFix,
   scanRepository,
   shouldFail,
+  startMcpServer,
   type FailOnLevel,
   type FixPlan,
   type OutputFormat,
@@ -33,11 +34,13 @@ const HELP_TEXT = `ctxshield v${VERSION} — AI coding repository context health
 Usage:
   ctxshield scan [dir] [options]
   ctxshield fix  [dir] [options]
+  ctxshield mcp  [options]
   ctxshield --help | --version
 
 Commands:
   scan [dir]   Audit secrets, AI context bloat/tokens, and agent instruction rot (default: ".")
   fix  [dir]   Preview (dry-run) or apply idempotent AI ignore managed blocks (default: ".")
+  mcp          Start the strictly read-only MCP JSON-RPC 2.0 stdio server
 
 Scan options:
   -f, --format <fmt>      Output format: pretty | json | markdown | sarif (default: pretty)
@@ -59,6 +62,7 @@ Examples:
   ctxshield scan . --target claude --max-tokens 120000 --fail-on warn
   ctxshield fix .
   ctxshield fix . --write --targets .claudeignore,.cursorignore,.antigravityignore
+  ctxshield mcp
 `;
 
 function formatFixPretty(plan: FixPlan, noColor: boolean): string {
@@ -287,6 +291,25 @@ function handleFix(args: string[], io: CliIo): number {
   return 0;
 }
 
+function handleMcp(args: string[], io: CliIo): number {
+  const parsed = parseArgs({
+    args,
+    allowPositionals: false,
+    strict: true,
+    options: {
+      help: { type: 'boolean', short: 'h', default: false },
+    },
+  });
+
+  if (parsed.values.help) {
+    io.stdout(HELP_TEXT);
+    return 0;
+  }
+
+  startMcpServer();
+  return 0;
+}
+
 export function runCli(
   argv: readonly string[],
   io: CliIo = {
@@ -317,6 +340,9 @@ export function runCli(
     }
     if (first === 'fix') {
       return handleFix(argv.slice(1), io);
+    }
+    if (first === 'mcp') {
+      return handleMcp(argv.slice(1), io);
     }
 
     io.stderr(`Error: Unknown command "${first}". Run "ctxshield --help" for usage.\n`);

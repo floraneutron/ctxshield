@@ -4,8 +4,10 @@ Repository instructions for AI coding agents contributing to `ctxshield`.
 
 ## Architecture Overview
 
-- `src/cli.ts`: Zero-dependency CLI entry point (`util.parseArgs`) implementing `scan` and `fix`.
-- `src/index.ts`: Public programmatic API (`scanRepository`, `runFix`, `planFix`, reporters, scoring).
+- `src/cli.ts`: Zero-dependency CLI entry point (`util.parseArgs`) implementing `scan`, `fix`, and `mcp`.
+- `src/index.ts`: Public programmatic API entry barrel (`scanRepository`, `runFix`, `planFix`, MCP exports, reporters, scoring).
+- `src/core.ts`: Core repository scan and fix orchestration (`scanRepository`, `runFix`, `planFix`).
+- `src/mcp/server.ts`: Zero-dependency read-only MCP JSON-RPC 2.0 stdio server (`scan_context`, `check_context_rot`, `plan_ignore_fix`).
 - `src/types.ts`: Shared interfaces and `RULE_CATALOG` (`CS001`–`CS203`).
 - `src/scoring.ts`: Deterministic `0–100` score and `A–F` grade calculation.
 - `src/scanner/ignore.ts`: `.gitignore` and AI ignore file loader across `claude`, `cursor`, `codex`, `antigravity`, and `all` targets.

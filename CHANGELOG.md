@@ -11,6 +11,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Migrated repository, package metadata, SARIF `informationUri`, and documentation links to `floraneutron`.
 
 ### Added
+- Built-in strictly read-only MCP JSON-RPC 2.0 stdio server (`ctxshield mcp`, closing #4) with zero additional runtime dependencies:
+  - Supports both NDJSON and `Content-Length` framing and MCP protocol versions `2025-03-26` / `2024-11-05`.
+  - Exposes three read-only tools (`scan_context`, `check_context_rot`, `plan_ignore_fix`) with mandatory secret redaction and dry-run enforcement.
+  - Exported programmatic MCP APIs (`MCP_TOOLS`, `createMcpRequestHandler`, `startMcpServer`, `encodeMcpMessage`) from `src/index.ts`.
+- Added `"prepare": "npm run build"` to `package.json` so users can run `npx github:floraneutron/ctxshield` directly without waiting for npm publication.
 - Added `ROADMAP.md` outlining `v0.1.1`, `v0.2.0`, and `v0.3.0+` milestones.
 
 ## [0.1.0] - 2026-12-18
