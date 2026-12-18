@@ -52,7 +52,7 @@ node dist/cli.js scan .
 
 ## Example Output
 
-![ctxshield real terminal output showing secret masking, token bloat, AGENTS.md context-rot detection, and Grade A clean scan](assets/demo-terminal.png)
+![ctxshield real terminal output showing secret masking, token bloat, AGENTS.md context-rot detection, and Grade A clean scan](https://raw.githubusercontent.com/floraneutron/ctxshield/main/assets/demo-terminal.png)
 
 <details>
 <summary>View plain-text output</summary>

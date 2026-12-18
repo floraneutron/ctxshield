@@ -4,7 +4,7 @@
   "description": "Zero-config context health & secret-leak guardrails for AI coding repositories",
   "type": "module",
   "bin": {
-    "ctxshield": "./dist/cli.js"
+    "ctxshield": "dist/cli.js"
   },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -27,7 +27,11 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "scan:self": "node dist/cli.js scan ."
+    "scan:self": "node dist/cli.js scan .",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build && node dist/cli.js scan . --fail-on warn"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "keywords": [
     "ai",
@@ -48,7 +52,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/floraneutron/ctxshield.git"
+    "url": "git+https://github.com/floraneutron/ctxshield.git"
   },
   "homepage": "https://github.com/floraneutron/ctxshield#readme",
   "bugs": {
