@@ -88,7 +88,7 @@ export function formatSarif(report: ScanReport): string {
           driver: {
             name: report.tool.name,
             version: report.tool.version,
-            informationUri: 'https://github.com/yingkangning46-oss/ctxshield',
+            informationUri: 'https://github.com/floraneutron/ctxshield',
             rules,
           },
         },

@@ -2,7 +2,12 @@
 
 **面向 AI 编程仓库的零配置「上下文体检 + 防泄密护栏 + 指令防腐」CLI 与 GitHub Action。**
 
-[![CI](https://github.com/yingkangning46-oss/ctxshield/actions/workflows/ci.yml/badge.svg)](https://github.com/yingkangning46-oss/ctxshield/actions/workflows/ci.yml)
+[![CI](https://github.com/floraneutron/ctxshield/actions/workflows/ci.yml/badge.svg)](https://github.com/floraneutron/ctxshield/actions/workflows/ci.yml)
+[![GitHub Release](https://img.shields.io/github/v/release/floraneutron/ctxshield)](https://github.com/floraneutron/ctxshield/releases)
+<!-- 执行 `npm publish` 后取消下方注释即可启用 npm 版本与周下载量徽章：
+[![npm version](https://img.shields.io/npm/v/ctxshield)](https://www.npmjs.com/package/ctxshield)
+[![npm weekly downloads](https://img.shields.io/npm/dw/ctxshield)](https://www.npmjs.com/package/ctxshield)
+-->
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Node.js >= 20](https://img.shields.io/badge/node-%3E%3D20.0.0-brightgreen.svg)](package.json)
 
@@ -112,10 +117,10 @@ jobs:
   ctxshield:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Run ctxshield audit
-        uses: yingkangning46-oss/ctxshield@v0.1.0
+        uses: floraneutron/ctxshield@v0.1.0
         with:
           target: all
           fail-on: error
@@ -124,10 +129,16 @@ jobs:
 
       - name: Upload SARIF to GitHub Security
         if: always()
-        uses: github/codeql-action/upload-sarif@v3
+        uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: ctxshield.sarif
 ```
+
+---
+
+## 演进路线（Roadmap）
+
+详见 [ROADMAP.md](ROADMAP.md)，涵盖 `v0.1.1`（Actions v7 / Node 24 原生 runner 支持、npm 首发与边界体验打磨）与 `v0.2.0`（`.ctxshieldrc.json` 配置、`Makefile`/`pyproject.toml`/`Cargo.toml` 跨语言命令防腐、`ctxshield init`、内建只读 MCP Server `ctxshield mcp`）。
 
 ---
 

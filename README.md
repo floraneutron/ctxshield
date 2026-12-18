@@ -2,7 +2,12 @@
 
 **Zero-config context health, secret-leak guardrails, and instruction-rot linter for AI coding repositories.**
 
-[![CI](https://github.com/yingkangning46-oss/ctxshield/actions/workflows/ci.yml/badge.svg)](https://github.com/yingkangning46-oss/ctxshield/actions/workflows/ci.yml)
+[![CI](https://github.com/floraneutron/ctxshield/actions/workflows/ci.yml/badge.svg)](https://github.com/floraneutron/ctxshield/actions/workflows/ci.yml)
+[![GitHub Release](https://img.shields.io/github/v/release/floraneutron/ctxshield)](https://github.com/floraneutron/ctxshield/releases)
+<!-- Uncomment after `npm publish`:
+[![npm version](https://img.shields.io/npm/v/ctxshield)](https://www.npmjs.com/package/ctxshield)
+[![npm weekly downloads](https://img.shields.io/npm/dw/ctxshield)](https://www.npmjs.com/package/ctxshield)
+-->
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Node.js >= 20](https://img.shields.io/badge/node-%3E%3D20.0.0-brightgreen.svg)](package.json)
 
@@ -130,10 +135,10 @@ jobs:
   ctxshield:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Run ctxshield audit
-        uses: yingkangning46-oss/ctxshield@v0.1.0
+        uses: floraneutron/ctxshield@v0.1.0
         with:
           target: all
           fail-on: error
@@ -142,7 +147,7 @@ jobs:
 
       - name: Upload SARIF to GitHub Security
         if: always()
-        uses: github/codeql-action/upload-sarif@v3
+        uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: ctxshield.sarif
 ```
@@ -166,6 +171,12 @@ console.log(formatMarkdown(report));
 // Dry-run fix plan (set write: true to apply)
 const plan = runFix({ rootDir: process.cwd(), write: false });
 ```
+
+---
+
+## Roadmap
+
+See [ROADMAP.md](ROADMAP.md) for upcoming releases, including `v0.1.1` (Node 24 / Actions v7 polish and npm release) and `v0.2.0` (`.ctxshieldrc.json`, cross-language `Makefile`/`pyproject.toml`/`Cargo.toml` command checks, `ctxshield init`, and built-in read-only MCP server mode `ctxshield mcp`).
 
 ---
 

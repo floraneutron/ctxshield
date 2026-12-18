@@ -44,15 +44,15 @@
     "linter",
     "sarif"
   ],
-  "author": "yingkangning46-oss <floraneutron>",
+  "author": "floraneutron",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/yingkangning46-oss/ctxshield.git"
+    "url": "https://github.com/floraneutron/ctxshield.git"
   },
-  "homepage": "https://github.com/yingkangning46-oss/ctxshield#readme",
+  "homepage": "https://github.com/floraneutron/ctxshield#readme",
   "bugs": {
-    "url": "https://github.com/yingkangning46-oss/ctxshield/issues"
+    "url": "https://github.com/floraneutron/ctxshield/issues"
   },
   "dependencies": {
     "ignore": "^7.0.18"

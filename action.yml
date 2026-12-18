@@ -1,6 +1,6 @@
 name: 'ctxshield — AI Context Health & Secret Guard'
 description: 'Audit AI coding repositories for exposed secrets, token bloat, and stale AGENTS.md/CLAUDE.md references.'
-author: 'yingkangning46-oss'
+author: 'floraneutron'
 
 branding:
   icon: 'shield'
@@ -50,7 +50,7 @@ runs:
   using: 'composite'
   steps:
     - name: Setup Node.js
-      uses: actions/setup-node@v4
+      uses: actions/setup-node@v7
       with:
         node-version: '22'
 

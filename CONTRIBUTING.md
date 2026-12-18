@@ -7,7 +7,7 @@ Thank you for helping make AI coding repositories cleaner and safer!
 Requirements: **Node.js >= 20** and **npm**.
 
 ```bash
-git clone https://github.com/yingkangning46-oss/ctxshield.git
+git clone https://github.com/floraneutron/ctxshield.git
 cd ctxshield
 npm install
 npm run typecheck
