@@ -52,17 +52,24 @@ node dist/cli.js scan .
 
 ## Example Output
 
+![ctxshield real terminal output showing secret masking, token bloat, AGENTS.md context-rot detection, and Grade A clean scan](assets/demo-terminal.png)
+
+<details>
+<summary>View plain-text output</summary>
+
 ```text
 ctxshield v0.1.0  AI Repository Context Health & Secret Guard
 ────────────────────────────────────────────────────────────────────────
   Health Score : 100 / 100  Grade [ A ]  [####################]
   Findings     : 0 error(s), 0 warning(s), 0 info
   Target View  : all  (active ignore: .gitignore, .aiignore)
-  AI Context   : ~18,420 tokens  (28 visible files, 71.4 KB, 12 ignored)
+  AI Context   : ~41,681 tokens  (39 visible files, 163.7 KB, 1 ignored)
   Estimator    : heuristic (ASCII/code ~4 chars/token, CJK ~1.5 chars/token)
 ────────────────────────────────────────────────────────────────────────
   All checks passed! No exposed secrets, noisy bloat, or context rot detected.
 ```
+
+</details>
 
 ---
 

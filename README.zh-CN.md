@@ -50,6 +50,12 @@ node dist/cli.js scan .
 
 ---
 
+## 运行效果预览
+
+![ctxshield 终端真实运行效果：展示防泄密打码、Token 膨胀、AGENTS.md 断链检测及修复后 A 级体检报告](assets/demo-terminal.png)
+
+---
+
 ## 命令与参数
 
 ### `ctxshield scan [dir]`
