@@ -1,0 +1,138 @@
+# ctxshield
+
+**面向 AI 编程仓库的零配置「上下文体检 + 防泄密护栏 + 指令防腐」CLI 与 GitHub Action。**
+
+[![CI](https://github.com/yingkangning46-oss/ctxshield/actions/workflows/ci.yml/badge.svg)](https://github.com/yingkangning46-oss/ctxshield/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Node.js >= 20](https://img.shields.io/badge/node-%3E%3D20.0.0-brightgreen.svg)](package.json)
+
+**简体中文** | [English](README.md)
+
+---
+
+## 为什么需要 ctxshield？
+
+在仓库中使用 **Codex CLI**、**Claude Code**、**Cursor**、**Antigravity** 或 **GitHub Copilot** 时，最容易遇到 3 类隐蔽问题：
+
+1. **敏感文件与密钥泄露进 AI 上下文**：`.env`、私钥、本地数据库文件或源码里的硬编码密钥暴露给 AI 工具（哪怕已经写进 `.gitignore`，很多本地 Agent 仍会直接读取）。
+2. **无效噪音狂烧 Token**：未屏蔽的 `dist/`、锁文件（lockfile）、sourcemap 或超大 JSON/CSV 数据文件，默默吃掉几十万 Token 并稀释检索质量。
+3. **AI 指令文件腐烂（Context Rot）**：`AGENTS.md`、`CLAUDE.md`、`GEMINI.md`、`.cursorrules` 或 `.github/copilot-instructions.md` 中引用的文件路径或 `package.json` 脚本早已改名/删除，导致 Agent 产生幻觉或四处报错。
+
+`ctxshield` 仅依赖 1 个轻量包（`ignore`），100% 本地离线运行，一条命令完成体检、评分、CI 门禁与安全增量修复。
+
+---
+
+## 快速上手
+
+```bash
+# 扫描当前仓库（发布到 npm 后可免安装直接运行）
+npx ctxshield scan .
+
+# 预览将生成的 AI ignore 规则（默认 dry-run，不修改任何文件）
+npx ctxshield fix .
+
+# 将托管区块幂等写入磁盘（完整保留用户手写规则）
+npx ctxshield fix . --write
+```
+
+从本地源码运行：
+
+```bash
+npm install
+npm run build
+node dist/cli.js scan .
+```
+
+---
+
+## 命令与参数
+
+### `ctxshield scan [dir]`
+
+执行防泄密、Token 膨胀与 AI 指令防腐体检。
+
+| 参数 | 默认值 | 说明 |
+| :--- | :--- | :--- |
+| `-f, --format <fmt>` | `pretty` | 输出格式：`pretty`（终端彩色报告）\| `json` \| `markdown` \| `sarif` |
+| `-t, --target <tool>` | `all` | 按指定工具的 ignore 视角体检：`all` \| `claude` \| `cursor` \| `codex` \| `antigravity` |
+| `--fail-on <level>` | `error` | 触发非零退出码（`1`）的级别：`error` \| `warn` \| `none` |
+| `--max-tokens <n>` | — | 设置 AI 可见估算 Token 上限，超标则报 `CS101` 错误 |
+| `-o, --output <file>` | stdout | 将报告写入指定文件 |
+| `--no-color` | `false` | 关闭终端 ANSI 着色（同时自动遵守 `NO_COLOR` 环境变量） |
+
+### `ctxshield fix [dir]`
+
+自动探测项目技术栈（Node/TS、Python、Rust、Go、Java、.NET）、敏感文件与噪音大户，在目标 ignore 文件中使用托管区块（`# >>> ctxshield managed` … `# <<< ctxshield managed`）安全增量更新。
+
+- **默认只预览（Dry-Run）**：不加 `--write` 绝不改动磁盘。
+- **幂等不破坏手写规则**：重复运行不会产生多余 diff，托管区块外的任何用户规则原样保留。
+
+| 参数 | 默认值 | 说明 |
+| :--- | :--- | :--- |
+| `-w, --write` | `false` | 确认写入磁盘 |
+| `--targets <files>` | `.claudeignore,.cursorignore,.antigravityignore` | 逗号分隔的目标 ignore 文件列表 |
+| `--json` | `false` | 以 JSON 格式输出修复计划 |
+| `--no-color` | `false` | 关闭终端 ANSI 着色 |
+
+---
+
+## 规则一览
+
+| 规则 ID | 分类 | 级别 | 检查内容 |
+| :--- | :--- | :--- | :--- |
+| `CS001` | `secrets` | `error` | 敏感文件（`.env`、`.pem`、`.key`、`.sqlite`、`credentials.json` 等）同时暴露给 Git 和 AI Agent |
+| `CS002` | `secrets` | `warn` | 敏感文件已加入 `.gitignore`，但未被 AI ignore 文件排除 |
+| `CS003` | `secrets` | `error` | AI 可见文本中检出高置信度密钥或私钥头（**所有报告格式均强制打码脱敏**） |
+| `CS101` | `bloat` | `error` | AI 可见估算 Token 总数超出 `--max-tokens` 预算上限 |
+| `CS102` | `bloat` | `warn` | 未忽略的构建/缓存目录、lockfile、压缩包或大体积数据文件造成上下文膨胀 |
+| `CS103` | `bloat` | `warn` | AI 可见估算 Token 总数超过 200,000 |
+| `CS201` | `context-rot` | `warn` | AI 指令文件中引用了不存在的相对路径 |
+| `CS202` | `context-rot` | `warn` | AI 指令文件中引用了 `package.json` 里不存在的 `npm` / `pnpm` / `yarn` 脚本 |
+| `CS203` | `context-rot` | `warn` | 常驻 AI 指令文件超过建议体积（12 KB / ~3,000 tokens） |
+
+---
+
+## GitHub Action 集成
+
+在仓库的 `.github/workflows/` 下添加以下配置，即可在每次 PR 自动生成 Markdown 摘要并上传 SARIF 到 GitHub Security 面板：
+
+```yaml
+name: AI Context Health
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  ctxshield:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run ctxshield audit
+        uses: yingkangning46-oss/ctxshield@v0.1.0
+        with:
+          target: all
+          fail-on: error
+          max-tokens: '150000'
+          sarif-file: ctxshield.sarif
+
+      - name: Upload SARIF to GitHub Security
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: ctxshield.sarif
+```
+
+---
+
+## 参与贡献与安全反馈
+
+- 欢迎提交新框架规则、新误报修复或功能建议，详见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+- 发现安全隐患请参考 [SECURITY.md](SECURITY.md) 进行私密反馈。
+- 本项目基于 [MIT License](LICENSE) 开源。

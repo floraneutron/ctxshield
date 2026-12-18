@@ -1,0 +1,106 @@
+name: 'ctxshield — AI Context Health & Secret Guard'
+description: 'Audit AI coding repositories for exposed secrets, token bloat, and stale AGENTS.md/CLAUDE.md references.'
+author: 'yingkangning46-oss'
+
+branding:
+  icon: 'shield'
+  color: 'blue'
+
+inputs:
+  directory:
+    description: 'Repository directory to scan.'
+    required: false
+    default: '.'
+  target:
+    description: 'AI ignore perspective: all | claude | cursor | codex | antigravity.'
+    required: false
+    default: 'all'
+  fail-on:
+    description: 'Exit non-zero threshold: error | warn | none.'
+    required: false
+    default: 'error'
+  max-tokens:
+    description: 'Optional maximum AI-visible estimated token budget.'
+    required: false
+    default: ''
+  sarif-file:
+    description: 'Optional output path for a SARIF 2.1.0 report.'
+    required: false
+    default: ''
+  write-summary:
+    description: 'Append the Markdown audit report to GITHUB_STEP_SUMMARY.'
+    required: false
+    default: 'true'
+
+outputs:
+  score:
+    description: 'Repository context health score (0-100).'
+    value: ${{ steps.audit.outputs.score }}
+  grade:
+    description: 'Repository context health grade (A-F).'
+    value: ${{ steps.audit.outputs.grade }}
+  estimated-tokens:
+    description: 'Estimated AI-visible tokens.'
+    value: ${{ steps.audit.outputs.estimated_tokens }}
+  sarif-file:
+    description: 'Generated SARIF file path when sarif-file input is provided.'
+    value: ${{ inputs.sarif-file }}
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '22'
+
+    - name: Build ctxshield action runtime
+      shell: bash
+      run: |
+        if [ ! -f "${{ github.action_path }}/dist/cli.js" ]; then
+          npm --prefix "${{ github.action_path }}" ci --ignore-scripts
+          npm --prefix "${{ github.action_path }}" run build
+        fi
+
+    - name: Run ctxshield audit
+      id: audit
+      shell: bash
+      env:
+        CTXSHIELD_DIR: ${{ inputs.directory }}
+        CTXSHIELD_TARGET: ${{ inputs.target }}
+        CTXSHIELD_FAIL_ON: ${{ inputs.fail-on }}
+        CTXSHIELD_MAX_TOKENS: ${{ inputs.max-tokens }}
+        CTXSHIELD_SARIF_FILE: ${{ inputs.sarif-file }}
+        CTXSHIELD_WRITE_SUMMARY: ${{ inputs.write-summary }}
+      run: |
+        CLI="${{ github.action_path }}/dist/cli.js"
+        COMMON_ARGS=("scan" "$CTXSHIELD_DIR" "--target" "$CTXSHIELD_TARGET")
+        if [ -n "$CTXSHIELD_MAX_TOKENS" ]; then
+          COMMON_ARGS+=("--max-tokens" "$CTXSHIELD_MAX_TOKENS")
+        fi
+
+        # Capture structured JSON report for step outputs without failing early.
+        JSON_OUT="$(mktemp)"
+        node "$CLI" "${COMMON_ARGS[@]}" --format json --fail-on none --output "$JSON_OUT"
+        node -e '
+          const fs = require("node:fs");
+          const report = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
+          const out = process.env.GITHUB_OUTPUT;
+          if (out) {
+            fs.appendFileSync(out, `score=${report.summary.score}\n`);
+            fs.appendFileSync(out, `grade=${report.summary.grade}\n`);
+            fs.appendFileSync(out, `estimated_tokens=${report.summary.estimatedTokens}\n`);
+          }
+        ' "$JSON_OUT"
+        rm -f "$JSON_OUT"
+
+        if [ -n "$CTXSHIELD_SARIF_FILE" ]; then
+          node "$CLI" "${COMMON_ARGS[@]}" --format sarif --fail-on none --output "$CTXSHIELD_SARIF_FILE"
+        fi
+
+        if [ "$CTXSHIELD_WRITE_SUMMARY" = "true" ] && [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+          node "$CLI" "${COMMON_ARGS[@]}" --format markdown --fail-on none >> "$GITHUB_STEP_SUMMARY"
+        fi
+
+        # Final invocation enforces fail-on gate and prints pretty output to workflow logs.
+        node "$CLI" "${COMMON_ARGS[@]}" --format pretty --fail-on "$CTXSHIELD_FAIL_ON"

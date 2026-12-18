@@ -1,0 +1,176 @@
+# ctxshield
+
+**Zero-config context health, secret-leak guardrails, and instruction-rot linter for AI coding repositories.**
+
+[![CI](https://github.com/yingkangning46-oss/ctxshield/actions/workflows/ci.yml/badge.svg)](https://github.com/yingkangning46-oss/ctxshield/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Node.js >= 20](https://img.shields.io/badge/node-%3E%3D20.0.0-brightgreen.svg)](package.json)
+
+[简体中文](README.zh-CN.md) | **English**
+
+---
+
+## Why ctxshield?
+
+Teams using **Codex CLI**, **Claude Code**, **Cursor**, **Antigravity**, or **GitHub Copilot** routinely hit three silent repository problems:
+
+1. **Secret leaks into AI context** — `.env`, private keys, local SQLite dumps, or hardcoded tokens sit exposed to local agents (even when listed in `.gitignore`).
+2. **Token budget burn** — Unignored `dist/`, lockfiles, sourcemaps, or massive JSON fixtures quietly burn hundreds of thousands of tokens and degrade agent retrieval.
+3. **Agent instruction rot** — `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.cursorrules`, or `.github/copilot-instructions.md` reference moved files or deleted `package.json` scripts, causing agents to hallucinate or chase dead paths.
+
+`ctxshield` audits all three in one fast, offline, zero-config command — and generates safe, idempotent AI ignore blocks without touching your hand-written rules.
+
+---
+
+## Quick Start
+
+```bash
+# Audit the current repository (no installation required once published)
+npx ctxshield scan .
+
+# Preview safe AI ignore updates (dry-run by default)
+npx ctxshield fix .
+
+# Apply idempotent managed ignore blocks to disk
+npx ctxshield fix . --write
+```
+
+Or run from a local clone:
+
+```bash
+npm install
+npm run build
+node dist/cli.js scan .
+```
+
+---
+
+## Example Output
+
+```text
+ctxshield v0.1.0  AI Repository Context Health & Secret Guard
+────────────────────────────────────────────────────────────────────────
+  Health Score : 100 / 100  Grade [ A ]  [####################]
+  Findings     : 0 error(s), 0 warning(s), 0 info
+  Target View  : all  (active ignore: .gitignore, .aiignore)
+  AI Context   : ~18,420 tokens  (28 visible files, 71.4 KB, 12 ignored)
+  Estimator    : heuristic (ASCII/code ~4 chars/token, CJK ~1.5 chars/token)
+────────────────────────────────────────────────────────────────────────
+  All checks passed! No exposed secrets, noisy bloat, or context rot detected.
+```
+
+---
+
+## Commands & Options
+
+### `ctxshield scan [dir]`
+
+Audit secrets, AI-visible token footprint, and agent instruction files.
+
+| Option | Default | Description |
+| :--- | :--- | :--- |
+| `-f, --format <fmt>` | `pretty` | Output format: `pretty` \| `json` \| `markdown` \| `sarif` |
+| `-t, --target <tool>` | `all` | AI ignore perspective: `all` \| `claude` \| `cursor` \| `codex` \| `antigravity` |
+| `--fail-on <level>` | `error` | Exit with code `1` on: `error` \| `warn` \| `none` |
+| `--max-tokens <n>` | — | Emit a `CS101` error if estimated AI-visible tokens exceed `<n>` |
+| `-o, --output <file>` | stdout | Write the rendered report to a file |
+| `--no-color` | `false` | Disable ANSI colors (also respects `NO_COLOR`) |
+
+### `ctxshield fix [dir]`
+
+Detect your repository's tech stack (Node/TS, Python, Rust, Go, Java, .NET), sensitive files, and noisy assets, then merge recommended rules inside a dedicated managed block (`# >>> ctxshield managed` … `# <<< ctxshield managed`).
+
+- **Dry-run by default** — previews exact additions without modifying any file.
+- **Idempotent & non-destructive** — re-running with `--write` produces zero diffs and preserves all user-authored lines outside the managed block.
+
+| Option | Default | Description |
+| :--- | :--- | :--- |
+| `-w, --write` | `false` | Apply updates to disk |
+| `--targets <files>` | `.claudeignore,.cursorignore,.antigravityignore` | Comma-separated ignore files to create/update |
+| `--json` | `false` | Print the fix plan as JSON |
+| `--no-color` | `false` | Disable ANSI colors |
+
+---
+
+## Rules Reference
+
+| Rule ID | Category | Severity | Description |
+| :--- | :--- | :--- | :--- |
+| `CS001` | `secrets` | `error` | Sensitive file (`.env`, `.pem`, `.key`, `.sqlite`, `credentials.json`, etc.) exposed to both Git and AI agents |
+| `CS002` | `secrets` | `warn` | Sensitive file is in `.gitignore` but not excluded by AI ignore files |
+| `CS003` | `secrets` | `error` | High-confidence secret or private key detected in an AI-visible file (**always masked in output**) |
+| `CS101` | `bloat` | `error` | AI-visible estimated tokens exceed `--max-tokens` budget |
+| `CS102` | `bloat` | `warn` | Unignored build/cache directories, lockfiles, minified bundles, or large data files bloat context |
+| `CS103` | `bloat` | `warn` | Total AI-visible context exceeds 200,000 estimated tokens |
+| `CS201` | `context-rot` | `warn` | Broken relative file path referenced in an AI instruction file |
+| `CS202` | `context-rot` | `warn` | Non-existent `npm` / `pnpm` / `yarn` script referenced in an AI instruction file |
+| `CS203` | `context-rot` | `warn` | Always-loaded AI instruction file exceeds 12 KB or ~3,000 estimated tokens |
+
+> **Security guarantee:** `ctxshield` runs 100% locally with zero network calls. Detected credentials are always redacted before rendering in `pretty`, `json`, `markdown`, and `sarif` outputs.
+
+---
+
+## GitHub Action Usage
+
+Add `ctxshield` to any pull request workflow to get automatic Markdown Job Summaries and optional SARIF upload to GitHub Code Scanning:
+
+```yaml
+name: AI Context Health
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  ctxshield:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run ctxshield audit
+        uses: yingkangning46-oss/ctxshield@v0.1.0
+        with:
+          target: all
+          fail-on: error
+          max-tokens: '150000'
+          sarif-file: ctxshield.sarif
+
+      - name: Upload SARIF to GitHub Security
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: ctxshield.sarif
+```
+
+---
+
+## Programmatic API
+
+```ts
+import { scanRepository, runFix, formatMarkdown } from 'ctxshield';
+
+const report = scanRepository({
+  rootDir: process.cwd(),
+  target: 'all',
+  maxTokens: 120_000,
+});
+
+console.log(report.summary.score, report.summary.grade);
+console.log(formatMarkdown(report));
+
+// Dry-run fix plan (set write: true to apply)
+const plan = runFix({ rootDir: process.cwd(), write: false });
+```
+
+---
+
+## Contributing & Security
+
+- Contributions, new framework presets, and secret-detection rule improvements are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md).
+- To report a security issue privately, see [SECURITY.md](SECURITY.md).
+- Released under the [MIT License](LICENSE).
