@@ -6,9 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
-### Changed
-- Upgraded GitHub Actions workflow steps to `actions/checkout@v7`, `actions/setup-node@v7`, and `github/codeql-action/upload-sarif@v4` in documentation and CI configs.
-- Migrated repository, package metadata, SARIF `informationUri`, and documentation links to `floraneutron`.
+## [0.1.1] - 2026-12-19
 
 ### Added
 - Built-in strictly read-only MCP JSON-RPC 2.0 stdio server (`ctxshield mcp`, closing #4) with zero additional runtime dependencies:
@@ -16,7 +14,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   - Exposes three read-only tools (`scan_context`, `check_context_rot`, `plan_ignore_fix`) with mandatory secret redaction and dry-run enforcement.
   - Exported programmatic MCP APIs (`MCP_TOOLS`, `createMcpRequestHandler`, `startMcpServer`, `encodeMcpMessage`) from `src/index.ts`.
 - Added `"prepare": "npm run build"` to `package.json` so users can run `npx github:floraneutron/ctxshield` directly without waiting for npm publication.
-- Added `ROADMAP.md` outlining `v0.1.1`, `v0.2.0`, and `v0.3.0+` milestones.
+- Added real terminal output preview (`assets/demo-terminal.png`) to bilingual READMEs and `ROADMAP.md` outlining `v0.1.1`, `v0.2.0`, and `v0.3.0+` milestones.
+- Added `prepublishOnly` quality gate and GitHub Actions npm publish workflow (`.github/workflows/publish.yml`).
+
+### Changed
+- Upgraded GitHub Actions workflow steps to `actions/checkout@v7`, `actions/setup-node@v7`, and `github/codeql-action/upload-sarif@v4` in documentation and CI configs.
+- Migrated repository, package metadata, SARIF `informationUri`, and documentation links to `floraneutron`.
+- Fixed `package.json` `bin` and `repository.url` normalization for zero-warning npm publishing.
 
 ## [0.1.0] - 2026-12-18
 

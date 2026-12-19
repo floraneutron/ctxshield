@@ -1,6 +1,6 @@
 {
   "name": "ctxshield",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Zero-config context health & secret-leak guardrails for AI coding repositories",
   "type": "module",
   "bin": {

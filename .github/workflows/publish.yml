@@ -27,6 +27,12 @@ jobs:
         run: npm ci
 
       - name: Publish package with npm provenance
-        run: npm publish --provenance --access public
+        shell: bash
+        run: |
+          if [ -z "${NODE_AUTH_TOKEN:-}" ]; then
+            echo "Skipping npm publish: NPM_TOKEN repository secret is not configured yet."
+            exit 0
+          fi
+          npm publish --provenance --access public
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

@@ -62,7 +62,7 @@ node dist/cli.js scan .
 <summary>View plain-text output</summary>
 
 ```text
-ctxshield v0.1.0  AI Repository Context Health & Secret Guard
+ctxshield v0.1.1  AI Repository Context Health & Secret Guard
 ────────────────────────────────────────────────────────────────────────
   Health Score : 100 / 100  Grade [ A ]  [####################]
   Findings     : 0 error(s), 0 warning(s), 0 info
@@ -236,7 +236,7 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Run ctxshield audit
-        uses: floraneutron/ctxshield@v0.1.0
+        uses: floraneutron/ctxshield@v0.1.1
         with:
           target: all
           fail-on: error

@@ -217,7 +217,7 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Run ctxshield audit
-        uses: floraneutron/ctxshield@v0.1.0
+        uses: floraneutron/ctxshield@v0.1.1
         with:
           target: all
           fail-on: error
